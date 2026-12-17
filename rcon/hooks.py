@@ -1,4 +1,14 @@
-import custom_tools.wkm as wkm
+from rcon import steam_utils, wkm
+from rcon.logs.loop import (
+    on_camera,
+    on_chat,
+    on_connected,
+    on_disconnected,
+    on_kill,
+    on_match_end,
+    on_match_start,
+)
+
 import json
 import logging
 import re
@@ -737,9 +747,11 @@ def notify_camera(rcon: Rcon, struct_log):
     if config.broadcast:
         temporary_broadcast(rcon, struct_log["message"], 60)
 
-    if config.welcome:
+        if config.welcome:
         temporary_welcome(rcon, struct_log["message"], 60)
-        @on_kill
+
+
+@on_kill
 def wkm_on_kill(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
     wkm.record_kill(struct_log)
 
@@ -747,4 +759,3 @@ def wkm_on_kill(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
 @on_chat
 def wkm_on_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
     wkm.handle_chat(rcon, struct_log)
-
