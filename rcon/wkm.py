@@ -11,7 +11,7 @@ def record_kill(struct_log: StructuredLogLineWithMetaData):
     weapon = struct_log.get("weapon", "Unknown")
     if victim_id:
         LAST_KILLER[victim_id] = (killer_name, weapon)
-        logger.info("WKM recorded kill: victim=%s killer=%s weapon=%s", victim_id, killer_name, weapon)
+        print(f"[WKM] Recorded kill: victim={victim_id} killer={killer_name} weapon={weapon}", flush=True)
 
 def handle_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
     raw_msg = struct_log.get("sub_content") or struct_log.get("message") or ""
@@ -20,7 +20,7 @@ def handle_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
         return
 
     player_id = struct_log.get("player_id_1")
-    logger.info("WKM triggered by player_id=%s raw_msg=%r", player_id, raw_msg)
+    print(f"[WKM] Chat command triggered by player_id={player_id} raw_msg={raw_msg!r}", flush=True)
     if not player_id:
         return
 
@@ -36,6 +36,6 @@ def handle_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
             message=reply,
             save_message=False,
         )
-        logger.info("WKM sent reply to %s: %s", player_id, reply)
-    except Exception:
-        logger.exception("WKM failed to send message to %s", player_id)
+        print(f"[WKM] Sent reply to {player_id}: {reply}", flush=True)
+    except Exception as e:
+        print(f"[WKM] Error sending message to {player_id}: {e!r}", flush=True)
