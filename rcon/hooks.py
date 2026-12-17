@@ -1,3 +1,4 @@
+import custom_tools.wkm as wkm
 import json
 import logging
 import re
@@ -738,3 +739,12 @@ def notify_camera(rcon: Rcon, struct_log):
 
     if config.welcome:
         temporary_welcome(rcon, struct_log["message"], 60)
+        @on_kill
+def wkm_on_kill(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
+    wkm.record_kill(struct_log)
+
+
+@on_chat
+def wkm_on_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
+    wkm.handle_chat(rcon, struct_log)
+
