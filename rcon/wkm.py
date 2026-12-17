@@ -11,8 +11,9 @@ def record_kill(struct_log: StructuredLogLineWithMetaData):
         LAST_KILLER[victim_id] = (killer_name, weapon)
 
 def handle_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
-    msg = (struct_log.get("sub_content") or "").strip().lower()
-    if msg not in ("!wkm", "!whokilledme"):
+    sub_content = struct_log.get("sub_content") or ""
+    words = {w.lower() for w in sub_content.split()}
+    if not ({"!wkm", "!whokilledme"} & words):
         return
 
     player_id = struct_log.get("player_id_1")
@@ -28,6 +29,5 @@ def handle_chat(rcon: Rcon, struct_log: StructuredLogLineWithMetaData):
     rcon.message_player(
         player_id=player_id,
         message=reply,
-        by="WKM",
         save_message=False,
     )
